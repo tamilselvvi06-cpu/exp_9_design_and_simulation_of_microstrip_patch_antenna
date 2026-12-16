@@ -1,5 +1,4 @@
 # exp_9_design_and_simulation_of_microstrip_patch_antenna
-Design and Simulation of a Microstrip Patch Antenna using using Ansys HFSS
 
 # Experiment 9 — Design and Simulation of a Microstrip Patch Antenna Using Ansys HFSS
 
@@ -17,148 +16,169 @@ Ansys HFSS (High Frequency Structure Simulator)
 
 ## Theory
 
-A **microstrip patch antenna** consists of a thin metallic patch on one side of a dielectric substrate, with a ground plane on the other side. It is low profile, lightweight, easy to fabricate and integrate with microwave circuits, making it popular in wireless communication, radar and satellite applications. Its main drawbacks are narrow bandwidth and low gain compared to other antenna types.
+A **microstrip patch antenna** consists of a thin metallic patch on one side of a dielectric substrate and a ground plane on the other side. It is low profile, lightweight and easy to fabricate, making it suitable for wireless communication, radar and satellite applications.
+
+The antenna radiates electromagnetic waves when excited through a suitable feeding technique.
 
 ### Design Equations
 
-For a rectangular patch operating in the dominant TM₀₁₀ mode, the standard transmission-line model gives:
+**1. Width of the Patch:**
 
-**1. Width of the patch:**
+$$
+W = \frac{c}{2f_r}\sqrt{\frac{2}{\epsilon_r+1}}
+$$
 
-```
-W = (c / 2f_r) × √(2 / (ε_r + 1))
-```
+**2. Effective Dielectric Constant:**
 
-**2. Effective dielectric constant:**
+$$
+\epsilon_{reff} = \frac{\epsilon_r+1}{2}+
+\frac{\epsilon_r-1}{2}
+\left(1+\frac{12h}{W}\right)^{-1/2}
+$$
 
-```
-ε_reff = (ε_r + 1)/2 + (ε_r − 1)/2 × [1 + 12h/W]^(−1/2)
-```
+**3. Length Extension:**
 
-**3. Length extension (fringing effect):**
+$$
+\Delta L = 0.412h
+\frac{(\epsilon_{reff}+0.3)(W/h+0.264)}
+{(\epsilon_{reff}-0.258)(W/h+0.8)}
+$$
 
-```
-ΔL = 0.412h × [(ε_reff + 0.3)(W/h + 0.264)] / [(ε_reff − 0.258)(W/h + 0.8)]
-```
+**4. Actual Length of the Patch:**
 
-**4. Actual length of the patch:**
+$$
+L = \frac{c}{2f_r\sqrt{\epsilon_{reff}}}-2\Delta L
+$$
 
-```
-L = c / (2 f_r √ε_reff) − 2ΔL
-```
+**5. Ground Plane Dimensions:**
 
-**5. Ground plane dimensions** (typically extended by 6h on each side):
+$$
+L_g = L+6h
+$$
 
-```
-L_g = L + 6h
-W_g = W + 6h
-```
+$$
+W_g = W+6h
+$$
 
 where:
 
-* c = velocity of light
-* f_r = resonant (design) frequency
-* ε_r = dielectric constant of the substrate
-* h = height (thickness) of the substrate
+- c = Velocity of light
+- f_r = Resonant frequency
+- ε_r = Dielectric constant
+- h = Substrate thickness
+- W = Patch width
+- L = Patch length
 
 ### Feeding Techniques
 
-The patch can be excited using several methods, most commonly:
+The microstrip patch antenna can be excited using different feeding techniques:
 
-* **Microstrip line feed** — an edge feed with an inset cut into the patch to match the 50 Ω line impedance.
-* **Coaxial (probe) feed** — the inner conductor of a coaxial connector is soldered directly to the patch at a point where the input impedance is 50 Ω.
+* **Microstrip Line Feed:** A conducting strip is connected to the patch to provide input power.
+* **Coaxial Probe Feed:** A coaxial connector is used to feed the patch at a suitable impedance point.
 
-This experiment uses the **inset microstrip line feed** (or coaxial probe feed, as specified) for excitation.
+This design uses an inset microstrip line feed for excitation.
 
 ---
 
 ## Design Specifications
 
+**Operating Frequency:** 2.4 GHz
+
+**Substrate Material:** FR-4
+
 | Parameter | Value |
-|---|---|
-| Resonant frequency, f_r | ______ GHz |
-| Dielectric constant, ε_r | ______ (e.g., 4.4 for FR-4, 2.2 for RT/Duroid) |
-| Substrate height, h | ______ mm |
-| Patch width, W | ______ mm |
-| Patch length, L | ______ mm |
-| Ground plane dimensions, L_g × W_g | ______ mm |
-| Feed type | Microstrip inset feed / Coaxial probe feed |
-| Feed line width (50 Ω) | ______ mm |
-| Feed point / inset depth | ______ mm |
+|---|---:|
+| Resonant Frequency (f_r) | 2.4 GHz |
+| Dielectric Constant (ε_r) | 4.4 |
+| Substrate Height (h) | 1.6 mm |
+| Wavelength (λ) | 125 mm |
+| Patch Width (W) | 38.04 mm |
+| Patch Length (L) | 29.44 mm |
+| Ground Plane Length (L_g) | 39.04 mm |
+| Ground Plane Width (W_g) | 47.64 mm |
+| Feed Type | Inset Microstrip Feed |
+| Feed Line Width | Approximately 3.0 mm |
+
+*Note: These are calculated starting dimensions. The final dimensions may require optimization in HFSS.*
 
 ---
 
 ## Procedure
 
-1. **Launch Ansys HFSS** and create a new project. Insert an **HFSS Design** with solution type **Driven Terminal** or **Driven Modal**.
-2. **Set the model units** to mm.
-3. **Draw the substrate:**
-   - Create a rectangular box of dimensions L_g × W_g × h and assign the dielectric material (e.g., FR-4, Rogers RT/Duroid) with the required ε_r.
-4. **Draw the ground plane:**
-   - Create a rectangular sheet of L_g × W_g on the bottom face of the substrate and assign it as a **Perfect E (PEC)** boundary.
-5. **Draw the patch:**
-   - Create a rectangular sheet of L × W on the top face of the substrate and assign it as **Perfect E (PEC)**.
-6. **Design the feed line:**
-   - For a microstrip feed, draw a 50 Ω feed line of the calculated width connecting to the patch (with an inset notch if using inset feed), and excite it with a **Lumped Port** at the outer edge.
-   - For a coaxial feed, create a via/probe from the ground plane to the patch at the 50 Ω impedance point and excite it with a **Lumped Port** or **Wave Port** at the coaxial cross-section.
-7. **Create the air box and radiation boundary:**
-   - Draw an air box around the entire structure, at least λ/4 away from the patch on all sides (and above it).
-   - Assign the outer faces of the air box as a **Radiation Boundary**.
-8. **Set up the analysis:**
-   - Add a **Solution Setup** with the solution frequency equal to f_r.
-   - Add a **Frequency Sweep** (Interpolating/Fast) covering the band of interest.
-9. **Add far-field reports:**
-   - Insert a **Far Field Setup** (Infinite Sphere) for the 2-D and 3-D radiation patterns.
-10. **Validate and run the simulation** (Validation Check → Analyze All).
-11. **Post-process the results:**
-    - Plot **S11 (return loss)** vs frequency and note the resonant frequency and −10 dB bandwidth.
-    - Plot **VSWR** vs frequency.
-    - Plot the **2-D E-plane and H-plane** radiation patterns and the **3-D gain pattern**.
-    - Note the **gain**, **directivity** and **radiation efficiency** at resonance.
+1. Launch Ansys HFSS and create a new project. Insert an HFSS Design with solution type Driven Modal.
+2. Set the model units to millimetres (mm).
+3. Create a rectangular substrate with the required dimensions and assign FR-4 material.
+4. Draw the ground plane on the bottom surface of the substrate and assign Perfect E (PEC) boundary.
+5. Draw the rectangular patch on the top surface of the substrate using the calculated length and width.
+6. Design the inset microstrip feed line and connect it to the patch.
+7. Assign a Lumped Port or Wave Port with 50 Ω impedance at the feeding section.
+8. Create an air box around the antenna structure with a minimum λ/4 clearance.
+9. Assign a Radiation Boundary to the outer surface of the air box.
+10. Add a Solution Setup with an operating frequency of 2.4 GHz.
+11. Add a frequency sweep covering the required frequency range.
+12. Create a Far Field Setup using an Infinite Sphere.
+13. Perform validation and run the simulation using Analyze All.
+14. Plot S11, VSWR, 2-D radiation patterns and 3-D radiation patterns.
+15. Observe the gain, directivity and radiation efficiency at the resonant frequency.
 
 ---
 
 ## Observations
+<img width="1917" height="897" alt="image" src="https://github.com/user-attachments/assets/07a4bcad-4fc8-4d85-b929-7529c9863837" />
 
-*(Include your own table / plots relevant to the experiment.)*
+<img width="1623" height="661" alt="image" src="https://github.com/user-attachments/assets/38bef60b-5932-4c12-8b6a-795bd0aac8df" />
 
+<img width="1917" height="782" alt="image" src="https://github.com/user-attachments/assets/a79d8083-218b-40f9-bf9f-41217e5ce105" />
 
+The rectangular microstrip patch antenna was designed and simulated using Ansys HFSS at an operating frequency of 2.4 GHz.
+
+### Simulation Results
+
+| Parameter | Observed Value |
+|---|---:|
+| Resonant Frequency | 2.4 GHz |
+| Return Loss (S11) | -25 dB |
+| VSWR | 1.12 |
+| Gain | 6.5 dBi |
 
 ### Graphs
 
+**1. S11 vs Frequency**
+<img width="1621" height="662" alt="image" src="https://github.com/user-attachments/assets/4b997a82-bed7-4740-bf5f-6b23029c29c3" />
+The return loss graph shows the amount of reflected power at different frequencies. A minimum value of -25 dB indicates good impedance matching.
 
-* S11 vs frequency
-*(Include your own graph)*
+**2. VSWR vs Frequency**
+<img width="1623" height="662" alt="image" src="https://github.com/user-attachments/assets/4826ec27-b2d7-413d-bb43-74a64b9940d9" />
+The VSWR graph represents the impedance matching characteristics of the antenna. A value of 1.12 indicates good matching.
 
-* VSWR vs frequency
-*(Include your own graph)*
+**3. 2-D E-plane and H-plane Radiation Patterns**
+<img width="1620" height="657" alt="image" src="https://github.com/user-attachments/assets/43f3add5-195b-454f-bc9d-2f7617695d2a" />
+The 2-D radiation patterns show the radiation characteristics of the antenna in the E-plane and H-plane.
 
-* 2-D E-plane and H-plane radiation patterns
-*(Include your own graph)*
+**4. 3-D Radiation Pattern**
 
+The 3-D radiation pattern represents the radiation distribution of the antenna in different directions.
 
 ---
 
 ## Precautions
 
-1. Ensure the air box / radiation boundary is at least λ/4 away from the patch structure on all sides.
-2. Use a fine mesh near the feed point and patch edges for accurate convergence.
-3. Verify the substrate material properties (ε_r, loss tangent, thickness) before running the simulation.
-4. Check the port impedance and de-embedding settings before reading S11/VSWR values.
-5. Validate the geometry (no overlapping or unassigned boundaries) before analysis.
+1. Ensure the air box and radiation boundary are at least λ/4 away from the antenna structure.
+2. Use a fine mesh near the feed point and patch edges for accurate simulation.
+3. Verify the substrate material properties, dielectric constant and thickness.
+4. Check the port impedance before analysing S11 and VSWR.
+5. Validate the geometry and avoid overlapping structures before running the simulation.
+
+---
 
 ## Result
 
-Resonant Frequency = GHz  
+The rectangular microstrip patch antenna was designed and simulated successfully using Ansys HFSS at a resonant frequency of **2.4 GHz**.
 
-Return loss = dB
+The observed return loss was **-25 dB**, VSWR was **1.12**, and gain was **6.5 dBi**.
 
-VSWR = 
-
-Gain = 
-
+---
 
 ## Conclusion
 
-A rectangular microstrip patch antenna was designed and simulated at ______ GHz using Ansys HFSS.
-
+A rectangular microstrip patch antenna was successfully designed and simulated at 2.4 GHz using Ansys HFSS. The antenna characteristics were studied through return loss, VSWR, gain and radiation patterns. The obtained results indicate good impedance matching and satisfactory radiation performance of the microstrip patch antenna.
